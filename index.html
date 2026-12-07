@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central de Solicitações</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true">CS</span><strong>Central de Solicitações</strong></div>
+  <nav>
+    <button class="nav" data-go="painel">Painel</button>
+    <button class="nav primary" data-go="nova">Nova solicitação</button>
+    <button id="tema" class="pill" type="button" aria-label="Alternar tema"></button>
+  </nav>
+</header>
+<main id="app"></main>
+
+<dialog id="dlg">
+  <div class="circ" aria-hidden="true">i</div>
+  <h3 id="dlgTitulo"></h3>
+  <div id="dlgCorpo"></div>
+  <button id="dlgOk" class="primary" type="button">Ok</button>
+</dialog>
+<script src="script.js"></script>
+</body>
+</html>
