@@ -4,6 +4,8 @@ const CATS = ["TI", "RH", "Financeiro", "Compras", "Operações"];
 const STATUS = { recebida: "Recebida", analise: "Em análise", pendente: "Pendente de informações", andamento: "Em andamento", concluida: "Concluída", rejeitada: "Rejeitada" };
 const EXIGE_JUST = ["pendente", "rejeitada"];
 const FINAIS = ["concluida", "rejeitada"];
+/* Semáforo: r=vermelho, o=laranja, y=amarelo, g=verde */
+const NIVEL = { rejeitada: "n-r", pendente: "n-o", recebida: "n-y", analise: "n-y", andamento: "n-g", concluida: "n-g" };
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -152,7 +154,7 @@ function lista() {
   const b = filtros.busca.trim().toUpperCase();
   const itens = db.itens.filter((s) => (!filtros.status || s.status === filtros.status) && (!filtros.categoria || s.categoria === filtros.categoria) && (!b || s.id.includes(b)));
   $("#lista").innerHTML = itens.length ? `<table><thead><tr><th>ID</th><th>Título</th><th>Categoria</th><th>Solicitante</th><th>Enviada em</th><th>Data desejada</th><th>Status</th></tr></thead><tbody>${itens.map((s) =>
-    `<tr class="row ${atrasada(s) ? "late" : ""}" tabindex="0" data-id="${s.id}"><td><b>${s.id}</b></td><td>${esc(s.titulo)}</td><td>${s.categoria}</td><td>${esc(s.solicitante)}</td><td>${br(s.envio)}</td><td>${br(s.desejada)}${atrasada(s) ? '<span class="tag warn">Prazo vencido</span>' : ""}</td><td><span class="tag">${STATUS[s.status]}</span></td></tr>`).join("")}</tbody></table>` : '<div class="vazio">Nenhuma solicitação encontrada com esses filtros.</div>';
+    `<tr class="row ${atrasada(s) ? "late" : ""}" tabindex="0" data-id="${s.id}"><td><b>${s.id}</b></td><td>${esc(s.titulo)}</td><td>${s.categoria}</td><td>${esc(s.solicitante)}</td><td>${br(s.envio)}</td><td>${br(s.desejada)}${atrasada(s) ? '<span class="tag n-r late-tag">Prazo vencido</span>' : ""}</td><td><span class="tag ${NIVEL[s.status]}">${STATUS[s.status]}</span></td></tr>`).join("")}</tbody></table>` : '<div class="vazio">Nenhuma solicitação encontrada com esses filtros.</div>';
   document.querySelectorAll("tr.row").forEach((r) => { r.onclick = () => ir("detalhe", r.dataset.id); r.onkeydown = (e) => e.key === "Enter" && ir("detalhe", r.dataset.id); });
 }
 
@@ -160,7 +162,7 @@ function lista() {
 function telaDetalhe(id) {
   const s = db.itens.find((x) => x.id === id);
   $("#app").innerHTML = `<p><button id="volta">← Voltar ao painel</button></p>
-  <div class="card"><h1>${s.id} · ${esc(s.titulo)}</h1><p class="sub"><span class="tag">${STATUS[s.status]}</span>${atrasada(s) ? '<span class="tag warn">Prazo vencido</span>' : ""}</p>
+  <div class="card"><h1>${s.id} · ${esc(s.titulo)}</h1><p class="sub"><span class="tag ${NIVEL[s.status]}">${STATUS[s.status]}</span>${atrasada(s) ? '<span class="tag n-r late-tag">Prazo vencido</span>' : ""}</p>
   <dl class="dl"><dt>Descrição</dt><dd>${esc(s.descricao)}</dd><dt>Categoria</dt><dd>${s.categoria}</dd><dt>Solicitante</dt><dd>${esc(s.solicitante)}</dd><dt>Data de envio</dt><dd>${br(s.envio)}</dd><dt>Data desejada</dt><dd>${br(s.desejada)}</dd></dl></div>
   <div class="card"><h2>Atualizar status</h2><div class="grid">
     <div class="field" id="f-novo"><label for="novo">Novo status</label><select id="novo">${Object.entries(STATUS).map(([k, t]) => `<option value="${k}" ${k === s.status ? "selected" : ""}>${t}</option>`).join("")}</select><div class="msg" id="m-novo"></div></div>
